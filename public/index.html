@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search & Rescue Tool - Missing Aircraft Locator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursorFollower"></div>
+    
+    <!-- Particle System -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">✈️</div>
+                <h1 class="logo-text">Search & Rescue</h1>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span class="status-text">Connected</span>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h2 class="hero-title">
+                    <span class="highlight">Missing Aircraft</span>
+                    <span class="subtitle">Search & Rescue Tool</span>
+                </h2>
+                <p class="hero-description">
+                    When contact with an aircraft is lost, finding its crash site quickly can make the difference between 
+                    <span class="interactive-text" data-text="life and death">life and death</span>. 
+                    Our advanced tool calculates and visualizes the most likely crash area—helping to minimize search time and maximize rescue effectiveness.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-number" id="activeAircraft">0</span>
+                        <span class="stat-label">Active Cases</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number" id="searchOperations">0</span>
+                        <span class="stat-label">Search Operations</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number" id="successRate">98%</span>
+                        <span class="stat-label">Success Rate</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Interface -->
+        <main class="main-content">
+            <!-- Aircraft Input Form -->
+            <section class="input-section">
+                <div class="section-header">
+                    <h3>Report Missing Aircraft</h3>
+                    <p>Enter the last known coordinates and flight data to calculate the search area</p>
+                </div>
+                
+                <form class="aircraft-form" id="aircraftForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="flightNumber">Flight Number</label>
+                            <input type="text" id="flightNumber" name="flightNumber" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lastLat">Last Known Latitude</label>
+                            <input type="number" id="lastLat" name="lastLat" step="any" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lastLon">Last Known Longitude</label>
+                            <input type="number" id="lastLon" name="lastLon" step="any" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="altitude">Altitude (ft)</label>
+                            <input type="number" id="altitude" name="altitude" step="any">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="speed">Speed (knots)</label>
+                            <input type="number" id="speed" name="speed" step="any">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="heading">Heading (degrees)</label>
+                            <input type="number" id="heading" name="heading" min="0" max="360" step="any">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="timeSinceContact">Time Since Contact (seconds)</label>
+                            <input type="number" id="timeSinceContact" name="timeSinceContact" step="any">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <span class="btn-text">Calculate Search Area</span>
+                        <span class="btn-icon">🚁</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Aircraft List -->
+            <section class="aircraft-list-section">
+                <div class="section-header">
+                    <h3>Active Cases</h3>
+                    <p>Real-time updates of all missing aircraft and search operations</p>
+                </div>
+                
+                <div class="aircraft-list" id="aircraftList">
+                    <!-- Aircraft cards will be dynamically added here -->
+                </div>
+            </section>
+
+            <!-- Map Visualization -->
+            <section class="map-section">
+                <div class="section-header">
+                    <h3>Search Area Visualization</h3>
+                    <p>Interactive map showing calculated crash probabilities and search areas</p>
+                </div>
+                
+                <div class="map-container" id="mapContainer">
+                    <div class="map-placeholder">
+                        <div class="map-icon">🗺️</div>
+                        <p>Select an aircraft to view its search area</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Search Operations -->
+        <section class="operations-section">
+            <div class="section-header">
+                <h3>Search Operations</h3>
+                <p>Track active search and rescue missions</p>
+            </div>
+            
+            <div class="operations-list" id="operationsList">
+                <!-- Operation cards will be dynamically added here -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal for Aircraft Details -->
+    <div class="modal" id="aircraftModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Aircraft Details</h3>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p>Processing search calculations...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
